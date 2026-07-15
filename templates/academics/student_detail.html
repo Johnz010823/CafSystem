@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}{{ student.full_name }} — CAF{% endblock %}
+{% block content %}
+
+<div class="profile-card">
+    {% if student.photo %}
+        <img class="profile-photo" src="{{ student.photo.url }}" alt="{{ student.full_name }}">
+    {% else %}
+        <div class="profile-photo"></div>
+    {% endif %}
+    <div class="profile-fields">
+        <div><span class="k">Student ID</span><span class="v">{{ student.student_id }}</span></div>
+        <div><span class="k">Full Name</span><span class="v">{{ student.full_name }}</span></div>
+        <div><span class="k">Program</span><span class="v">{{ student.program }}</span></div>
+        <div><span class="k">Curriculum Year</span><span class="v">{{ student.curriculum_year|default:"—" }}</span></div>
+        <div><span class="k">Admission Year</span><span class="v">{{ student.admission_year|default:"—" }}</span></div>
+        <div><span class="k">Current Year Level</span><span class="v">{{ student.get_year_level_display }}</span></div>
+        <div><span class="k">Section</span><span class="v">{{ student.section|default:"—" }}</span></div>
+        <div><span class="k">Academic Year</span><span class="v">{{ student.academic_year|default:"—" }}</span></div>
+        <div><span class="k">Adviser</span><span class="v">{{ student.adviser|default:"—" }}</span></div>
+        <div><span class="k">Contact</span><span class="v">{{ student.contact_number|default:"—" }}</span></div>
+        <div><span class="k">Status</span><span class="v">{{ student.get_status_display }}</span></div>
+    </div>
+</div>
+
+<h2>Academic Summary</h2>
+<div class="stat-grid" id="academic-summary">
+    <div class="stat-card"><div class="num" id="summary-gwa">{{ summary.cumulative_gwa|default:"—" }}</div><div class="label">Cumulative GWA</div></div>
+    <div class="stat-card"><div class="num" id="summary-earned">{{ summary.earned_units }}</div><div class="label">Units Earned</div></div>
+    <div class="stat-card"><div class="num" id="summary-remaining">{{ summary.remaining_units }}</div><div class="label">Units Remaining</div></div>
+    <div class="stat-card"><div class="num" id="summary-passed">{{ summary.passed }}</div><div class="label">Passed Subjects</div></div>
+    <div class="stat-card"><div class="num" id="summary-failed">{{ summary.failed }}</div><div class="label">Failed Subjects</div></div>
+    <div class="stat-card"><div class="num" id="summary-incomplete">{{ summary.incomplete }}</div><div class="label">Incomplete</div></div>
+</div>
+<p>
+    Current Year Level: <strong id="summary-year-level">{{ summary.year_level_display }}</strong> &middot;
+    Academic Status: <strong id="summary-status">{{ summary.academic_status }}</strong>
+</p>
+
+<div class="actions-bar no-print">
+    <h2 style="margin:0;">Digital Prospectus</h2>
+    <a class="btn btn-outline" href="{% url 'academics:student_prospectus_print' student.student_id %}" target="_blank">Printable / View-only Version</a>
+</div>
+{% if user.is_staff %}
+<p class="no-print" style="color:var(--muted); font-size:0.85rem;">Select a grade from the dropdown to save it instantly — the summary above updates automatically.</p>
+{% endif %}
+
+<div id="save-toast" class="alert no-print" style="display:none;"></div>
+
+{% include "academics/_prospectus_table.html" with editable=user.is_staff %}
+
+{% endblock %}
+
+{% block extra_js %}
+{% if user.is_staff %}
+<script id="student-detail-config" type="application/json">{"studentId": "{{ student.student_id }}", "updateUrl": "{% url 'academics:update_grade' student.student_id %}"}</script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const config = JSON.parse(document.getElementById("student-detail-config").textContent);
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+    const toast = document.getElementById("save-toast");
+
+    function showToast(message, isError) {
+        toast.textContent = message;
+        toast.style.display = "block";
+        toast.style.background = isError ? "#f6e2dc" : "#eef4ea";
+        toast.style.color = isError ? "#832f1c" : "inherit";
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () { toast.style.display = "none"; }, 2500);
+    }
+
+    function updateSummary(summary) {
+        document.getElementById("summary-gwa").textContent = summary.cumulative_gwa || "—";
+        document.getElementById("summary-earned").textContent = summary.earned_units;
+        document.getElementById("summary-remaining").textContent = summary.remaining_units;
+        document.getElementById("summary-passed").textContent = summary.passed;
+        document.getElementById("summary-failed").textContent = summary.failed;
+        document.getElementById("summary-incomplete").textContent = summary.incomplete;
+        document.getElementById("summary-year-level").textContent = summary.year_level_display;
+        document.getElementById("summary-status").textContent = summary.academic_status;
+    }
+
+    document.querySelectorAll(".grade-select").forEach(function (select) {
+        select.addEventListener("change", function () {
+            const itemId = select.dataset.itemId;
+            const row = select.closest("tr");
+            const badge = row.querySelector(".status-badge");
+
+            const body = new URLSearchParams();
+            body.set("prospectus_item_id", itemId);
+            body.set("grade_value", select.value);
+
+            fetch(config.updateUrl, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "X-CSRFToken": csrfToken,
+                    "X-Requested-With": "XMLHttpRequest",
+                },
+                body: body.toString(),
+            })
+            .then(function (resp) { return resp.json().then(function (data) { return {status: resp.status, data: data}; }); })
+            .then(function (result) {
+                if (result.status !== 200 || !result.data.ok) {
+                    showToast((result.data && result.data.error) || "Could not save grade.", true);
+                    return;
+                }
+                badge.textContent = result.data.status_label;
+                badge.className = "badge status-badge badge-status-" + result.data.status.toLowerCase();
+                updateSummary(result.data.summary);
+                showToast("Grade saved.", false);
+            })
+            .catch(function () {
+                showToast("Network error — grade not saved.", true);
+            });
+        });
+    });
+});
+</script>
+{% endif %}
+{% endblock %}

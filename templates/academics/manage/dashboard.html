@@ -1,0 +1,41 @@
+{% extends "academics/manage/_base_manage.html" %}
+{% block title %}Admin Panel — CAF{% endblock %}
+{% block manage_title %}Admin Dashboard{% endblock %}
+{% block manage_content %}
+<div class="stat-grid">
+    <div class="stat-card"><div class="num">{{ program_count }}</div><div class="label">Programs</div></div>
+    <div class="stat-card"><div class="num">{{ student_count }}</div><div class="label">Students</div></div>
+    <div class="stat-card"><div class="num">{{ active_count }}</div><div class="label">Active Students</div></div>
+    <div class="stat-card"><div class="num">{{ prospectus_count }}</div><div class="label">Prospectus Items</div></div>
+    <div class="stat-card"><div class="num">{{ grade_count }}</div><div class="label">Grades Recorded</div></div>
+</div>
+
+<div class="actions-bar">
+    <h2 style="margin:0;">Quick Actions</h2>
+</div>
+<p>
+    <a class="btn" href="{% url 'academics:manage_student_add' %}">+ Add Student</a>
+    <a class="btn btn-outline" href="{% url 'academics:manage_program_add' %}">+ Add Program</a>
+    <a class="btn btn-outline" href="{% url 'academics:manage_prospectus_add' %}">+ Add Prospectus Item</a>
+</p>
+
+<h2>Recently Added Students</h2>
+<table>
+    <thead>
+        <tr><th>Student ID</th><th>Name</th><th>Program</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+        {% for student in recent_students %}
+        <tr>
+            <td>{{ student.student_id }}</td>
+            <td>{{ student.full_name }}</td>
+            <td>{{ student.program.code }}</td>
+            <td>{{ student.get_status_display }}</td>
+            <td><a class="btn btn-outline btn-sm" href="{% url 'academics:manage_student_edit' student.student_id %}">Edit</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No students yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

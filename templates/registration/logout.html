@@ -1,0 +1,6 @@
+<form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button class="btn btn-danger">
+        Logout
+    </button>
+</form>

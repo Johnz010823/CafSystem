@@ -1,0 +1,47 @@
+{% extends "academics/manage/_base_manage.html" %}
+{% block title %}Manage Students — CAF{% endblock %}
+{% block manage_title %}Students{% endblock %}
+{% block manage_content %}
+<div class="actions-bar">
+    <form class="filter-bar" method="get">
+        <input type="text" name="q" placeholder="Search ID or name..." value="{{ q }}">
+        <button class="btn btn-outline" type="submit">Search</button>
+    </form>
+    <a class="btn" href="{% url 'academics:manage_student_add' %}">+ Add Student</a>
+</div>
+
+<p>{{ page_obj.paginator.count }} student(s) found.</p>
+
+<table>
+    <thead>
+        <tr><th>Student ID</th><th>Name</th><th>Program</th><th>Year Level</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+        {% for student in page_obj %}
+        <tr>
+            <td>{{ student.student_id }}</td>
+            <td>{{ student.full_name }}</td>
+            <td>{{ student.program.code }}</td>
+            <td>{{ student.get_year_level_display }}</td>
+            <td>{{ student.get_status_display }}</td>
+            <td>
+                <a class="btn btn-outline btn-sm" href="{% url 'academics:manage_student_edit' student.student_id %}">Edit</a>
+                <a class="btn btn-danger btn-sm" href="{% url 'academics:manage_student_delete' student.student_id %}">Delete</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">No students found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="pagination">
+    {% if page_obj.has_previous %}
+        <a href="?{{ request.GET.urlencode }}&page={{ page_obj.previous_page_number }}">&laquo; Prev</a>
+    {% endif %}
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+        <a href="?{{ request.GET.urlencode }}&page={{ page_obj.next_page_number }}">Next &raquo;</a>
+    {% endif %}
+</div>
+{% endblock %}

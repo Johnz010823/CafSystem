@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}CAF Management System{% endblock %}
+{% block content %}
+<div class="hero">
+    <h1>Computerized Academic File (CAF)</h1>
+    <p>Search students, view digital prospectuses organized by academic year, and let the system automatically
+        progress students to the next year level once all required subjects are passed.</p>
+    {% if user.is_authenticated %}
+        <a class="btn" href="{% url 'academics:student_search' %}">Go to Student Search</a>
+    {% else %}
+        <a class="btn" href="{% url 'login' %}">Login to Continue</a>
+    {% endif %}
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card"><div class="num">{{ program_count }}</div><div class="label">Programs</div></div>
+    <div class="stat-card"><div class="num">{{ student_count }}</div><div class="label">Students on File</div></div>
+</div>
+
+<h2>Programs Offered</h2>
+<ul class="program-list">
+    {% for p in programs %}
+    <li><strong>{{ p.code }}</strong> — {{ p.name }} <span style="color:var(--muted)">({{ p.effective_school_year }})</span></li>
+    {% empty %}
+    <li>No programs loaded yet. Run <code>python manage.py load_curricula</code>.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

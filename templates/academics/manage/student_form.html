@@ -1,0 +1,49 @@
+{% extends "academics/manage/_base_manage.html" %}
+{% block title %}{% if instance %}Edit{% else %}Add{% endif %} Student — CAF{% endblock %}
+{% block manage_title %}{% if instance %}Edit Student: {{ instance.full_name }}{% else %}Add Student{% endif %}{% endblock %}
+{% block manage_content %}
+<div class="form-card">
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="field">
+            {{ field.label_tag }}
+            {{ field }}
+            {{ field.errors }}
+            {% if field.help_text %}<small style="color:var(--muted)">{{ field.help_text }}</small>{% endif %}
+        </div>
+        {% endfor %}
+        <div class="form-actions">
+            <button class="btn" type="submit">{% if instance %}Save Changes{% else %}Create Student{% endif %}</button>
+            <a class="btn btn-outline" href="{% url 'academics:manage_student_list' %}">Cancel</a>
+            {% if instance %}<a class="btn btn-outline" href="{{ instance.get_absolute_url }}">View Profile</a>{% endif %}
+        </div>
+    </form>
+</div>
+
+{% if instance %}
+<h2>Grades</h2>
+<p><a class="btn btn-outline" href="{% url 'academics:manage_grade_add' %}?student={{ instance.student_id }}">+ Add Grade</a></p>
+<table>
+    <thead>
+        <tr><th>Subject</th><th>School Year</th><th>Grade</th><th>Remarks</th><th></th></tr>
+    </thead>
+    <tbody>
+        {% for grade in instance.grades.all %}
+        <tr>
+            <td>{{ grade.prospectus_item.subject_code }} — {{ grade.prospectus_item.subject_title }}</td>
+            <td>{{ grade.school_year }}</td>
+            <td>{{ grade.grade_value|default:"—" }}</td>
+            <td>{{ grade.remarks }}</td>
+            <td>
+                <a class="btn btn-outline btn-sm" href="{% url 'academics:manage_grade_edit' grade.pk %}">Edit</a>
+                <a class="btn btn-danger btn-sm" href="{% url 'academics:manage_grade_delete' grade.pk %}">Delete</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No grades recorded yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% endblock %}

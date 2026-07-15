@@ -1,0 +1,68 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CAF System{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+</head>
+<body>
+    <header class="site-header no-print">
+        <div class="container header-inner">
+            <a class="brand" href="{% url 'academics:home' %}">CAF <span>Management System</span></a>
+            <nav>
+                <a href="{% url 'academics:home' %}">Home</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'academics:student_search' %}">Student Search</a>
+                    {% if user.is_staff %}
+                        <a href="{% url 'academics:manage_dashboard' %}">Admin Panel</a>
+                    {% endif %}
+                    <span class="who">{{ user.get_username }}</span>
+                    <form action="{% url 'logout' %}" method="post" class="logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-link-btn">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}">Login</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    {% if messages %}
+    <div class="container no-print">
+        {% for message in messages %}
+        <div class="alert">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+   <footer class="site-footer no-print">
+
+    <div class="container">
+        Computerized Academic File (CAF) Management System by
+        <a href="https://www.facebook.com/johnpaolosilvanoo"
+           target="_blank"
+           rel="noopener noreferrer">
+            Silvano
+        </a>
+        &
+        <a href="https://www.facebook.com/boyakzz.sevet"
+           target="_blank"
+           rel="noopener noreferrer">
+            Teves
+
+        </a>
+
+    </div>
+
+
+</footer>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

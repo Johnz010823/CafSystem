@@ -1,0 +1,56 @@
+{% for year in prospectus %}
+<div class="year-block">
+    <div class="year-header">
+        <h3>{{ year.year_level_display }}</h3>
+        <span>
+            {% if year.complete %}
+                <span class="badge badge-pass">Completed</span>
+            {% elif year.is_current %}
+                <span class="badge badge-current">Current Year Level</span>
+            {% else %}
+                <span class="badge badge-pending">Not Reached</span>
+            {% endif %}
+        </span>
+    </div>
+    <div class="year-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>Semester</th><th>Code</th><th>Descriptive Title</th>
+                    <th>Units</th><th>Hrs</th><th>Pre-req</th><th>Grade</th><th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in year.rows %}
+                <tr data-item-id="{{ row.item.pk }}">
+                    <td>{{ row.item.get_semester_display }}</td>
+                    <td>{{ row.item.subject_code }}</td>
+                    <td>{{ row.item.subject_title }}</td>
+                    <td>{{ row.item.units }}</td>
+                    <td>{{ row.item.hours }}</td>
+                    <td>{{ row.item.prerequisite }}</td>
+                    <td>
+                        {% if editable %}
+                        <select class="grade-select no-print" data-item-id="{{ row.item.pk }}">
+                            <option value="" {% if not row.grade.grade_value %}selected{% endif %}>— Ungraded —</option>
+                            {% for code, label in grade_choices %}
+                            <option value="{{ code }}" {% if row.grade.grade_value == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <span class="print-only">{{ row.grade.grade_value|default:"—" }}</span>
+                        {% else %}
+                            {{ row.grade.grade_value|default:"—" }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge status-badge {% if row.grade %}badge-status-{{ row.grade.status|lower }}{% else %}badge-status-ongoing{% endif %}">
+                            {% if row.grade %}{{ row.grade.status_display }}{% else %}Ongoing{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endfor %}

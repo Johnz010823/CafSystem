@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{% block manage_title %}Admin Panel{% endblock %}</h1>
+<div class="manage-layout">
+    <aside class="manage-sidebar no-print">
+        <div class="ms-title">Manage</div>
+        <a href="{% url 'academics:manage_dashboard' %}" class="{% if active == 'dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="{% url 'academics:manage_program_list' %}" class="{% if active == 'programs' %}active{% endif %}">Programs</a>
+        <a href="{% url 'academics:manage_prospectus_list' %}" class="{% if active == 'prospectus' %}active{% endif %}">Prospectus Items</a>
+        <a href="{% url 'academics:manage_student_list' %}" class="{% if active == 'students' %}active{% endif %}">Students</a>
+        <div class="ms-title" style="margin-top:14px;">Other</div>
+        <a href="{% url 'academics:student_search' %}">Public Search</a>
+        {% if user.is_superuser %}<a href="{% url 'admin:index' %}"></a>{% endif %}
+    </aside>
+    <div class="manage-content">
+        {% block manage_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}

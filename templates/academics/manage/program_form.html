@@ -1,0 +1,22 @@
+{% extends "academics/manage/_base_manage.html" %}
+{% block title %}{% if instance %}Edit{% else %}Add{% endif %} Program — CAF{% endblock %}
+{% block manage_title %}{% if instance %}Edit Program: {{ instance.code }}{% else %}Add Program{% endif %}{% endblock %}
+{% block manage_content %}
+<div class="form-card">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="field">
+            {{ field.label_tag }}
+            {{ field }}
+            {{ field.errors }}
+            {% if field.help_text %}<small style="color:var(--muted)">{{ field.help_text }}</small>{% endif %}
+        </div>
+        {% endfor %}
+        <div class="form-actions">
+            <button class="btn" type="submit">{% if instance %}Save Changes{% else %}Create Program{% endif %}</button>
+            <a class="btn btn-outline" href="{% url 'academics:manage_program_list' %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

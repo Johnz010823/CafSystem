@@ -1,0 +1,41 @@
+{% extends "academics/manage/_base_manage.html" %}
+{% block title %}Manage Prospectus Items — CAF{% endblock %}
+{% block manage_title %}Prospectus Items{% endblock %}
+{% block manage_content %}
+<div class="actions-bar">
+    <form class="filter-bar" method="get">
+        <select name="program" onchange="this.form.submit()">
+            <option value="">All Programs</option>
+            {% for p in programs %}
+            <option value="{{ p.pk }}" {% if selected_program == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.code }}</option>
+            {% endfor %}
+        </select>
+    </form>
+    <a class="btn" href="{% url 'academics:manage_prospectus_add' %}">+ Add Prospectus Item</a>
+</div>
+
+<table>
+    <thead>
+        <tr><th>Program</th><th>Year</th><th>Sem</th><th>Code</th><th>Title</th><th>Units</th><th>Hours</th><th></th></tr>
+    </thead>
+    <tbody>
+        {% for item in items %}
+        <tr>
+            <td>{{ item.program.code }}</td>
+            <td>{{ item.get_year_level_display }}</td>
+            <td>{{ item.get_semester_display }}</td>
+            <td>{{ item.subject_code }}</td>
+            <td>{{ item.subject_title }}</td>
+            <td>{{ item.units }}</td>
+            <td>{{ item.hours }}</td>
+            <td>
+                <a class="btn btn-outline btn-sm" href="{% url 'academics:manage_prospectus_edit' item.pk %}">Edit</a>
+                <a class="btn btn-danger btn-sm" href="{% url 'academics:manage_prospectus_delete' item.pk %}">Delete</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8">No prospectus items found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Official Prospectus — {{ student.full_name }}{% endblock %}
+{% block content %}
+<div class="no-print" style="margin-bottom:16px;">
+    <button class="btn" onclick="window.print()">Print</button>
+</div>
+
+<h1>Official Student Prospectus</h1>
+<p>
+    <strong>{{ student.full_name }}</strong> ({{ student.student_id }}) &mdash; {{ student.program }}<br>
+    Curriculum Year: {{ student.curriculum_year|default:"—" }} | Current Year Level: {{ student.get_year_level_display }}
+</p>
+
+<h2>Academic Summary</h2>
+<table style="max-width:520px;">
+    <tbody>
+        <tr><th>Cumulative GWA</th><td>{{ summary.cumulative_gwa|default:"—" }}</td></tr>
+        <tr><th>Total Units Earned</th><td>{{ summary.earned_units }}</td></tr>
+        <tr><th>Total Units Remaining</th><td>{{ summary.remaining_units }}</td></tr>
+        <tr><th>Passed Subjects</th><td>{{ summary.passed }}</td></tr>
+        <tr><th>Failed Subjects</th><td>{{ summary.failed }}</td></tr>
+        <tr><th>Incomplete Subjects</th><td>{{ summary.incomplete }}</td></tr>
+        <tr><th>Academic Standing</th><td>{{ summary.academic_status }}</td></tr>
+    </tbody>
+</table>
+
+<p style="color:var(--muted); font-size:0.85rem;">
+    This is a view-only, system-generated record. It cannot be edited from this page.<br>
+    Date generated: {% now "F j, Y, g:i A" %}
+</p>
+
+{% include "academics/_prospectus_table.html" %}
+{% endblock %}
